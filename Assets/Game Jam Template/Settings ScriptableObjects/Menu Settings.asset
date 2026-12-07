@@ -15,5 +15,5 @@ MonoBehaviour:
   menuFadeTime: 1
   sceneChangeFadeColor: {r: 0, g: 0, b: 0, a: 1}
   nextSceneIndex: 0
-  mainMenuMusicLoop: {fileID: 8300000, guid: 482f169822e934de493ee1f5e50372f0, type: 3}
+  mainMenuMusicLoop: {fileID: 8300000, guid: eeeb76cc6bdba5c428f619f75eefb8ec, type: 3}
   musicLoopToChangeTo: {fileID: 8300000, guid: 482f169822e934de493ee1f5e50372f0, type: 3}

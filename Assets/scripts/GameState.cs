@@ -38,6 +38,10 @@ public class GameState : MonoBehaviour
     [SerializeField] private AudioSource ProposeSound;
     [SerializeField] private AudioSource RecycleSound;
 
+    [Header("Effects")]
+    [Tooltip("Played when a choice has a net positive effect on the toys.")]
+    [SerializeField] private SuccessEffects successEffects;
+
 
     private CharacterModel[] characterModels;
     private Character[] characters;
@@ -99,40 +103,47 @@ public class GameState : MonoBehaviour
     {
         menuDialog.SetActive(false);
         GiveSound.Play();
-        StartCoroutine(Wait(GiveSound.clip.length, CurrentCharacterModel.GiveEffect));
+        StartCoroutine(Wait(SoundDelay.For(GiveSound), CurrentCharacterModel.GiveEffect));
     }
 
     private IEnumerator Wait(float time, ChoiceEffect effect)
     {
         yield return new WaitForSeconds(time);
-        MakeChoiceWithEffect(CurrentCharacterModel.GiveEffect);
+        MakeChoiceWithEffect(effect);
     }
 
     public void OnClickedPropose()
     {
         menuDialog.SetActive(false);
         ProposeSound.Play();
-        StartCoroutine(Wait(ProposeSound.clip.length, CurrentCharacterModel.ProposeEffect));
+        StartCoroutine(Wait(SoundDelay.For(ProposeSound), CurrentCharacterModel.ProposeEffect));
     }
 
     public void OnClickedIgnore()
     {
         menuDialog.SetActive(false);
         IgnoreSound.Play();
-        StartCoroutine(Wait(IgnoreSound.clip.length, CurrentCharacterModel.IgnoreEffect));
+        StartCoroutine(Wait(SoundDelay.For(IgnoreSound), CurrentCharacterModel.IgnoreEffect));
     }
 
     public void OnClickedRecycle()
     {
         menuDialog.SetActive(false);
         RecycleSound.Play();
-        StartCoroutine(Wait(RecycleSound.clip.length, CurrentCharacterModel.RecycleEffect));
+        StartCoroutine(Wait(SoundDelay.For(RecycleSound), CurrentCharacterModel.RecycleEffect));
     }
 
     private void MakeChoiceWithEffect(ChoiceEffect choiceEffect)
     {
         playerInventory.AddChoiceEffect(choiceEffect);
         UpdateInventoryDisplay();
+
+        var netEffect = choiceEffect.LoveEffect + choiceEffect.HopeEffect + choiceEffect.JoyEffect +
+                        choiceEffect.PartsEffect + choiceEffect.AppearancesEffect;
+        if (netEffect > 0 && successEffects != null)
+        {
+            successEffects.Play();
+        }
 
         if (playerInventory.Love <= 0)
         {

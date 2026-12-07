@@ -9,7 +9,7 @@ public class QuitApplication : MonoBehaviour {
 	public void QuitWithSound()
 	{
 		QuitSound.Play();
-		StartCoroutine(Wait(QuitSound.clip.length));
+		StartCoroutine(Wait(SoundDelay.For(QuitSound)));
 	}
 
 	private IEnumerator Wait(float time)

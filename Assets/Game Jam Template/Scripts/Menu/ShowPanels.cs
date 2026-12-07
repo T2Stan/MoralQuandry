@@ -19,7 +19,7 @@ public class ShowPanels : MonoBehaviour {
 	public void ShowOptionsPanelWithSound()
 	{
 		OptionsSound.Play();
-		StartCoroutine(Wait(OptionsSound.clip.length));
+		StartCoroutine(Wait(SoundDelay.For(OptionsSound)));
 	}
 
 	private IEnumerator Wait(float time)
@@ -63,7 +63,7 @@ public class ShowPanels : MonoBehaviour {
 	public void HideOptionsPanelWithSound()
 	{
 		OptionsSound.Play();
-		StartCoroutine(WaitToReturn(OptionsSound.clip.length));
+		StartCoroutine(WaitToReturn(SoundDelay.For(OptionsSound)));
 	}
 
 	//Call this function to deactivate and hide the Options panel during the main menu

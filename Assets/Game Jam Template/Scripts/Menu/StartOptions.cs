@@ -47,7 +47,7 @@ public class StartOptions : MonoBehaviour {
 	public void StartButtonClickedWithSound()
 	{
 		StartSound.Play();
-		StartCoroutine(Wait(StartSound.clip.length));
+		StartCoroutine(Wait(SoundDelay.For(StartSound)));
 	}
 
 	private IEnumerator Wait(float time)
@@ -101,7 +101,14 @@ public class StartOptions : MonoBehaviour {
 		if (menuSettingsData.musicLoopToChangeTo != null)
 		{
 			playMusic.PlayLevelMusic ();
-		}	
+		}
+
+		// Fade the black scene-change overlay back out so it doesn't stay on top of the new scene.
+		if (fadeOutImageCanvasGroup != null && fadeOutImageCanvasGroup.alpha > 0f)
+		{
+			fadeOutImageCanvasGroup.blocksRaycasts = false;
+			StartCoroutine(FadeCanvasGroupAlpha(fadeOutImageCanvasGroup.alpha, 0f, fadeOutImageCanvasGroup));
+		}
 	}
 
 
