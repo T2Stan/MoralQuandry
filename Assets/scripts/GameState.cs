@@ -87,7 +87,9 @@ public class GameState : MonoBehaviour
         currentIndex++;
         if (currentIndex >= characterModels.Length)
         {
-            currentIndex = 0;
+            // Every toy has been helped without any stat running out: the player wins.
+            GameWon();
+            return;
         }
 
         DisplayCharacter(CurrentCharacterModel.CharacterName);
@@ -184,7 +186,15 @@ public class GameState : MonoBehaviour
     private void GameOverWithEnding(string ending)
     {
         var character = GetCharacterByName($"End_{ending}");
+        GameOver.Won = false;
         GameOver.GameOverText = character.GetDescription();
+        SceneLoader.LoadScene("GameOver", Texture2D.blackTexture);
+    }
+
+    private void GameWon()
+    {
+        GameOver.Won = true;
+        GameOver.GameOverText = null;
         SceneLoader.LoadScene("GameOver", Texture2D.blackTexture);
     }
 

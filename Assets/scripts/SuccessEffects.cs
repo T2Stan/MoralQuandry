@@ -42,13 +42,26 @@ public class SuccessEffects : MonoBehaviour
     private Camera effectsCamera;
     private RenderTexture renderTexture;
     private RawImage overlay;
+    // Unparented, unscaled root for the camera and particles, so a scaled parent (e.g. a canvas) can't resize them.
+    private Transform stage;
     private int activeEffects;
+
+    private void Start()
+    {
+        // Objects like GameOverUI persist across scenes; keep the stage alive with them.
+        if (gameObject.scene.buildIndex == -1 && stage != null)
+        {
+            DontDestroyOnLoad(stage.gameObject);
+        }
+    }
 
     private void Awake()
     {
+        stage = new GameObject("SuccessEffectsStage").transform;
+        stage.position = StageOrigin;
+
         var camGo = new GameObject("SuccessEffectsCamera");
-        camGo.transform.SetParent(transform, false);
-        camGo.transform.position = StageOrigin;
+        camGo.transform.SetParent(stage, false);
         effectsCamera = camGo.AddComponent<Camera>();
         effectsCamera.orthographic = true;
         effectsCamera.orthographicSize = viewHeight / 2f;
@@ -117,7 +130,8 @@ public class SuccessEffects : MonoBehaviour
 
     public void Play(int index)
     {
-        if (effects == null || index < 0 || index >= effects.Length || effects[index].prefab == null)
+        if (effects == null || index < 0 || index >= effects.Length || effects[index].prefab == null ||
+            effectsCamera == null || overlay == null)
         {
             return;
         }
@@ -127,7 +141,7 @@ public class SuccessEffects : MonoBehaviour
 
         var prefab = effects[index].prefab;
         var position = effectsCamera.ViewportToWorldPoint(new Vector3(viewportPosition.x, viewportPosition.y, EffectDistance));
-        var fx = Instantiate(prefab, position, Quaternion.identity, transform);
+        var fx = Instantiate(prefab, position, Quaternion.identity, stage);
         fx.transform.localScale = prefab.transform.localScale * effects[index].scale * effectScale;
 
         float lifetime = 0f;
@@ -159,6 +173,11 @@ public class SuccessEffects : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (stage != null)
+        {
+            Destroy(stage.gameObject);
+        }
+
         if (renderTexture != null)
         {
             renderTexture.Release();

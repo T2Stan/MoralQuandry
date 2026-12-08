@@ -13,6 +13,12 @@ public class GetEndText : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        if (GameOver.Won)
+        {
+            // The win text is set by GameOver.
+            return;
+        }
+
         Endtext = gameObject.GetComponent<Text>();
         EndNum = 3;
 

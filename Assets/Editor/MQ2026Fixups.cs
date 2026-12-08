@@ -128,13 +128,54 @@ public static class MQ2026Fixups
         var fx = state.GetComponent<SuccessEffects>();
         if (fx == null) fx = state.gameObject.AddComponent<SuccessEffects>();
         var canvas = Object.FindObjectsOfType<Canvas>(true).First(c => c.isRootCanvas && c.name == "Canvas");
+        ConfigureEffects(fx, canvas);
+        Set(state, "successEffects", fx);
+        EditorSceneManager.SaveScene(mainScene);
+
+        // 5. Win screen (after the effects are set up, since it uses them too).
+        var winScene = EditorSceneManager.OpenScene("Assets/Scenes/GameOver.unity");
+        {
+            var won = Load<AudioClip>(Music + "Game_Won_Loop_4-4_103bpm.wav");
+            var go = Object.FindObjectOfType<GameOver>(true);
+            var root = go.transform;
+            Transform Find(string n) => root.GetComponentsInChildren<Transform>(true).First(t => t.name == n);
+            var logo = AssetDatabase.LoadAllAssetsAtPath("Assets/ui/Icons/LogoFull.png").OfType<Sprite>().First();
+            var celebration = go.GetComponent<SuccessEffects>();
+            if (celebration == null) celebration = go.gameObject.AddComponent<SuccessEffects>();
+            var winCanvas = go.GetComponentInParent<Canvas>();
+            if (winCanvas == null) winCanvas = go.GetComponentInChildren<Canvas>(true);
+            ConfigureEffects(celebration, winCanvas);
+
+            var gso = new SerializedObject(go);
+            gso.FindProperty("gameWonMusic").objectReferenceValue = won;
+            gso.FindProperty("titleImage").objectReferenceValue = Find("Title").GetComponent<UnityEngine.UI.Image>();
+            gso.FindProperty("winTitleSprite").objectReferenceValue = logo;
+            var hide = gso.FindProperty("hideOnWin");
+            hide.arraySize = 2;
+            hide.GetArrayElementAtIndex(0).objectReferenceValue = Find("ReaperImg").gameObject;
+            hide.GetArrayElementAtIndex(1).objectReferenceValue = Find("RadGrad").gameObject;
+            gso.FindProperty("celebration").objectReferenceValue = celebration;
+            var dark = gso.FindProperty("darkTextOnWin");
+            dark.arraySize = 1;
+            dark.GetArrayElementAtIndex(0).objectReferenceValue = Find("QuitText").GetComponent<UnityEngine.UI.Text>();
+            gso.ApplyModifiedPropertiesWithoutUndo();
+            Debug.Log($"[MQ2026] Win screen wired: logo={logo.name} canvas={winCanvas.name}");
+        }
+        EditorSceneManager.SaveScene(winScene);
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("[MQ2026] Fixups done.");
+    }
+
+    static void ConfigureEffects(SuccessEffects fx, Canvas canvas)
+    {
         var fxSo = new SerializedObject(fx);
         var effects = fxSo.FindProperty("effects");
         var effectDefs = new (string path, float scale, bool always)[]
         {
             ("Assets/ui/ConfettiBlastOrangePurple.prefab", 1f, false),
             ("Assets/ui/AttentionConfetti 1.prefab", 1f, false),
-            (sparklePath, 3f, true),
+            ("Assets/ui/SparkleAreaBlue.prefab", 3f, true),
         };
         effects.arraySize = effectDefs.Length;
         for (int i = 0; i < effectDefs.Length; i++)
@@ -145,13 +186,8 @@ public static class MQ2026Fixups
             e.FindPropertyRelative("always").boolValue = effectDefs[i].always;
         }
         fxSo.FindProperty("targetCanvas").objectReferenceValue = canvas;
-        fxSo.FindProperty("compositeMaterial").objectReferenceValue = composite;
+        fxSo.FindProperty("compositeMaterial").objectReferenceValue = Load<Material>("Assets/ui/Effects/EffectsComposite.mat");
         fxSo.ApplyModifiedPropertiesWithoutUndo();
-        Set(state, "successEffects", fx);
-        EditorSceneManager.SaveScene(mainScene);
-
-        AssetDatabase.SaveAssets();
-        Debug.Log("[MQ2026] Fixups done.");
     }
 
     public static void DumpButtons()
